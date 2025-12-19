@@ -1,40 +1,22 @@
-const {app,BrowserWindow} = require("electron");
+const { app, BrowserWindow, ipcMain} = require("electron");
+const path = require("path");
 
-let mainWindow;
-const createWindow = () =>{
-    mainWindow = new BrowserWindow({
-        width: 800,
-        height: 600,
-    })
+const createWindow = () => {
+  const win = new BrowserWindow({
+    width: 800,
+    height: 600,
+    webPreferences: {
+      preload: path.join(__dirname, "preload.js") // preload script
+    }
+  });
 
-    mainWindow.loadFile("index.html");
-    mainWindow.webContents.openDevTools();
+  win.loadFile("index.html");
 
-    mainWindow.on("closed",()=>{
-        mainWindow = null;
-    })
-    createSecondWindow();
-}
+  ipcMain.on("message-from-ui", (event, msg) => {
+    console.log("From UI:", msg);
 
-const createSecondWindow = () => {
-    const win = new BrowserWindow({
-        width: 500,
-        height: 400,
-    });
-
-    win.loadURL("https://www.google.com")
-}
+    event.reply("message-from-main", "Hello from Main");
+  });
+};
 
 app.whenReady().then(createWindow);
-
-app.on("window-all-closed",()=>{
-    if(process.platform != "darwin"){
-        app.quit();
-    }
-})
-
-app.on("activate",()=>{
-    if(mainWindow==null){
-        createWindow();
-    }
-})

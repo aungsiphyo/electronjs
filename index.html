@@ -6,8 +6,21 @@
     <title>Electron App</title>
 </head>
 <body>
-    <h1>Electron JS</h1>
-    <p>This is the my first day of Electron JS</p>
-    <button>Click Me</button>
+    <h1>IPC Example</h1>
+    <button id="btn">Send Message to Main</button>
+    <p id="reply"></p>
+
+    <script>
+        const btn = document.getElementById("btn");
+        const reply = document.getElementById("reply");
+
+        btn.addEventListener("click",()=>{
+            window.electronAPI.sendMessage("Hello main");
+        });
+
+        window.electronAPI.receiveMessage((event,message)=>{
+            reply.innerText = message;
+        })
+    </script>
 </body>
 </html>
